@@ -55,7 +55,10 @@
   ],
   "condicao": {
     "runtime": "LM Studio (API compativel com OpenAI, localhost)",
-    "quantizacao": "Q4_K_M",
+    "quantizacao": "Q4_K_M nas coletas por palavra-chave de junho (as anotadas); em outubro o unico Llama disponivel era Q5_K_M",
+    "parametros_carga_lmstudio": "junho: contexto 4096 tokens em 4 slots, todas as camadas na GPU, flash attention; outubro: 8192 tokens por slot (obtidos dos logs do LM Studio)",
+    "max_tokens": "nao definido no cliente",
+    "coletas_faiss_2026_10_27": "so a do Mistral e valida; as rotuladas como Qwen, Llama e Gemma foram geradas pelo Mistral (bug do --modelo no coletar_avaliacao.py)",
     "temperatura": 0.1,
     "seed_no_payload": 42,
     "seed_efetiva": "NAO controlada — o toggle de seed aleatoria do LM Studio sobrescreveu o valor 42; geracao nao deterministica",

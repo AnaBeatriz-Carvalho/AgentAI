@@ -7,7 +7,8 @@ as demais dimensões em `resultados/etl/`, `resultados/metricas/` (classificaç�
 
 > **Estado (2026-11-04).** Anotação humana das 160 respostas concluída (rodada 1, 27/10/2026),
 > com revisões pontuais registradas no histórico abaixo. Reteste intra-anotador concluído
-> (49 respostas, 04/11/2026). LLM-juiz executado. Pendente: anotação da coleta FAISS. Ver a
+> (49 respostas, 04/11/2026). LLM-juiz executado. Das coletas FAISS de 27/10, só a do Mistral é
+> válida (ver **Aviso sobre as coletas de outubro**). Ver a
 > seção **Histórico** e `PLANO-GERACAO-ROTA2.md` no repositório do artigo.
 
 ## Conteúdo
@@ -57,7 +58,8 @@ hardware Ryzen 7 5700X / 32 GB / RTX 4060 Ti 8 GB.
 - [x] `scripts/juiz_geracao.py`.
 - [x] Porte de `gerar_resposta_qa` e coleta com `--recuperador faiss`.
 - [x] Anotação das 160 respostas (27/10/2026), reteste (04/11/2026) e execução do juiz.
-- [ ] Coleta FAISS dos 4 modelos e sua anotação (comparação palavra-chave x denso).
+- [ ] Coleta FAISS dos 4 modelos e sua anotação (comparação palavra-chave x denso). Refazer
+  Qwen, Llama e Gemma com o script corrigido (ver **Aviso sobre as coletas de outubro**).
 
 ## Coleta (palavra-chave ou FAISS)
 
@@ -106,4 +108,26 @@ deve ser informado no texto.
 - Concordância exata por tipo: factual direta 6/17, busca por tema 2/5, comparação 5/7,
   agregação/contagem 7/10, sem resposta no corpus 7/10.
 - A diferença de suporte entre os modelos (2,98 a 3,23) é menor que a variação intra-anotadora.
+
+### Aviso sobre as coletas de outubro (registrado em 09/11/2026)
+
+Achados de uma revisão feita em 09/11/2026. Nenhum deles afeta a anotação humana: as 160
+respostas anotadas vêm todas das coletas por palavras-chave de junho, que estão corretas.
+
+- **Coletas FAISS de 27/10 com rótulo errado.** O `scripts/coletar_avaliacao.py` sempre pede ao
+  servidor o modelo definido no `.env` (Mistral); o parâmetro `--modelo` só muda o nome gravado no
+  CSV. As coletas em `faiss/` rotuladas como Qwen, Llama e Gemma foram todas geradas pelo Mistral.
+  Só `faiss/coleta_mistralai_mistral-7b-instruct-v0.3.csv` é válida. A comparação palavra-chave x
+  FAISS fica restrita ao Mistral até as três coletas serem refeitas com o script corrigido.
+- **Quantização.** Nas coletas de junho os 4 modelos estavam em Q4_K_M. Em outubro, o único Llama
+  disponível no LM Studio era Q5_K_M (o arquivo Q4_K_M foi apagado depois de junho). Refazer o
+  Llama em Q4_K_M exige baixar o arquivo de novo.
+- **Parâmetros de carga do LM Studio.** Junho: contexto de 4.096 tokens dividido em 4 slots,
+  todas as camadas na GPU, flash attention ativado. Outubro: 8.192 tokens por slot. Latência e
+  tokens/s de junho e de outubro não são comparáveis diretamente. Esses parâmetros vieram dos
+  logs do LM Studio; não estavam registrados no repositório.
+- **Reprodutibilidade.** A seed 42 vai na requisição, mas o LM Studio a ignora. O cliente não
+  define `max_tokens`.
+- **Encoder.** O AgentAI usa `paraphrase-multilingual-MiniLM-L12-v2`. O `multilingual-e5-large`
+  é do repositório do WorldCIST'27.
 
