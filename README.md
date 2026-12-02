@@ -74,6 +74,53 @@ Material completo em `resultados/geracao/` (ver o `README.md` da pasta). Resumo:
 
 ---
 
+## Ambiente de inferência
+
+Todos os LLMs rodaram localmente no LM Studio, servidor compatível com a API OpenAI (`LOCAL_LLM_BASE_URL`, padrão `http://localhost:1234/v1`, ver `.env.example`). Versão do LM Studio: [PREENCHER: versão do LM Studio].
+
+### Modelos
+
+Todos em quantização Q4_K_M. O identificador é o nome exposto pelo LM Studio, como gravado na coluna `modelo` de `resultados/geracao/coleta_*.csv`.
+
+| Modelo | Identificador no LM Studio | Uso |
+|---|---|---|
+| Mistral 7B Instruct v0.3 | `mistralai/mistral-7b-instruct-v0.3` | geração; classificação (`Mistral-7B`); modelo padrão do app (`src/config/settings.py`) |
+| Qwen2.5 7B Instruct 1M | `qwen2.5-7b-instruct-1m` | geração |
+| Llama 3.1 8B Instruct | `meta-llama-3.1-8b-instruct` | geração; classificação (`Llama-3.1-8B`) |
+| Gemma 2 9B IT | `gemma-2-9b-it` | geração; classificação (`Gemma-2-9B`) |
+
+Os rótulos entre parênteses são os nomes usados em `resultados/metricas/comparativo_modelos.csv`. A quantização Q4_K_M está registrada em `resultados/geracao/manifesto.json` (`condicao.quantizacao`) e na coluna `quantizacao` da coleta do Mistral; nas coletas do Qwen, do Llama e do Gemma essa coluna ficou vazia.
+
+### Parâmetros de geração
+
+| Etapa | `temperature` | `seed` | Origem |
+|---|---|---|---|
+| Geração (4 modelos) | 0,1 | 42, enviada no payload | `scripts/coletar_avaliacao.py` (variáveis `LLM_EVAL_TEMPERATURE` e `LLM_SEED`); valores gravados nas colunas `temperatura` e `seed` de cada coleta |
+| Classificação temática | 0 | não enviada | `src/eval/classificador_llm.py` (`classificar_llm`) |
+| Qualidade factual | 0 | não enviada | `scripts/avaliar_factual.py` (chamada a `gerar_resposta_discurso`) |
+| LLM-juiz | 0 | não enviada | `scripts/juiz_geracao.py` (`--temperatura`) |
+| Chat do app (fora da avaliação) | 0,2 | não enviada | `src/ai/local_llm_handler.py` (`gerar_resposta_discurso`) |
+
+- **Seed efetiva:** na coleta de geração, a seed 42 foi enviada, mas a opção de seed aleatória do LM Studio a sobrescreveu. A geração não foi determinística (registrado em `resultados/geracao/manifesto.json`, `condicao.seed_efetiva`).
+- **Não definidos no código:** `max_tokens`, `top_p`, `top_k`, penalidade de repetição e comprimento de contexto não são enviados em nenhuma chamada; valem os da configuração do modelo no LM Studio. [PREENCHER: max_tokens, top_p, top_k e comprimento de contexto configurados no LM Studio]
+- **Orçamento de contexto do prompt:** até 15 fontes (`MAX_FONTES_PROMPT`) e corte em 7.000 caracteres do bloco de fontes (`MAX_CHARS_CONTEXTO_PROMPT`), em `src/config/constants.py`, dimensionados para um contexto de 4.096 tokens.
+- **Streaming:** a coleta de geração usa streaming para medir a latência até o primeiro token (`gerar_resposta_qa` em `src/ai/local_llm_handler.py`).
+
+### Prompt de classificação
+
+Versão `fewshot-v1` (`PROMPT_VERSAO` em `src/eval/classificador_llm.py`), registrada em cada predição (coluna `prompt_versao` de `resultados/metricas/predicoes_classificacao_llm.csv`). Os exemplos few-shot do prompt são ilustrativos, escritos para demonstrar a tarefa: não são discursos do corpus e não têm interseção com o gabarito.
+
+### Hardware
+
+Registrado em `resultados/geracao/manifesto.json` (`condicao.hardware`):
+
+- CPU: AMD Ryzen 7 5700X (8 núcleos)
+- GPU: NVIDIA RTX 4060 Ti, 8 GB de VRAM
+- RAM: 32 GB
+- Sistema operacional: Windows 64-bit
+
+---
+
 ## Testes
 
 Os testes automatizados (`pytest`) cobrem processamento de dados, votações, LLM local, o subpacote RAG, as métricas de rastreabilidade, as métricas de classificação e utilidades.
