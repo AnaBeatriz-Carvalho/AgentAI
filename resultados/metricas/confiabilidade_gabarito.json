@@ -1,0 +1,69 @@
+{
+  "gerado_em": "2026-12-02T03:34:49",
+  "arquivos": {
+    "passada1": "anotacao_discursos_categorizado.csv",
+    "reteste": "anotacao_discursos_reteste.csv"
+  },
+  "n": 180,
+  "concordancia_simples": 0.8944,
+  "kappa_cohen": 0.8773,
+  "n_divergentes": 19,
+  "por_categoria_passada1": {
+    "Saúde": {
+      "n_passada1": 16,
+      "mantidos_no_reteste": 15
+    },
+    "Educação": {
+      "n_passada1": 16,
+      "mantidos_no_reteste": 15
+    },
+    "Infraestrutura": {
+      "n_passada1": 8,
+      "mantidos_no_reteste": 8
+    },
+    "Segurança": {
+      "n_passada1": 11,
+      "mantidos_no_reteste": 7
+    },
+    "Economia": {
+      "n_passada1": 43,
+      "mantidos_no_reteste": 38
+    },
+    "Meio Ambiente": {
+      "n_passada1": 14,
+      "mantidos_no_reteste": 14
+    },
+    "Relações Exteriores": {
+      "n_passada1": 14,
+      "mantidos_no_reteste": 11
+    },
+    "Trabalho": {
+      "n_passada1": 14,
+      "mantidos_no_reteste": 11
+    },
+    "Política/Institucional": {
+      "n_passada1": 36,
+      "mantidos_no_reteste": 34
+    },
+    "Outros": {
+      "n_passada1": 8,
+      "mantidos_no_reteste": 8
+    }
+  },
+  "mudancas": {
+    "Economia -> Política/Institucional": 4,
+    "Segurança -> Política/Institucional": 3,
+    "Política/Institucional -> Outros": 2,
+    "Segurança -> Economia": 1,
+    "Trabalho -> Política/Institucional": 1,
+    "Trabalho -> Economia": 1,
+    "Economia -> Outros": 1,
+    "Relações Exteriores -> Educação": 1,
+    "Educação -> Outros": 1,
+    "Relações Exteriores -> Política/Institucional": 1,
+    "Trabalho -> Educação": 1,
+    "Saúde -> Outros": 1,
+    "Relações Exteriores -> Outros": 1
+  },
+  "nota": "Intra-anotador (mesma anotadora, duas passadas). Não é concordância interanotador."
+}
