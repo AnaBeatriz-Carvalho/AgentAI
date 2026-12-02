@@ -62,6 +62,7 @@ Material completo em `resultados/geracao/` (ver o `README.md` da pasta). Resumo:
 - **Script:** `scripts/avaliar_factual.py`. Gera cenários cuja resposta de referência é computada de forma determinística do corpus, roda o agente real (`gerar_resposta_discurso`, de `src/ai/local_llm_handler.py`) e atribui um veredito automático preliminar por presença dos fatos-chave.
 - **Escopo:** experimento exploratório anterior (22 cenários sobre maio de 2026, veredito automático). Não é a avaliação de geração reportada no artigo, que está em `resultados/geracao/`; fica versionado como registro.
 - **Saídas versionadas:** `resultados/factual/avaliacao_factual.csv` (com a coluna `veredito_revisado` em branco para revisão humana) e `resultados/factual/avaliacao_factual.resumo.json`.
+- **Contexto injetado por cenário:** `resultados/factual/contexto_cenarios.jsonl` traz, para cada um dos 22 cenários, o prompt exato enviado ao agente (estatísticas agregadas e fontes recuperadas) e os códigos das fontes. O contexto não depende do LLM: foi reconstruído a partir do corpus SQLite por `scripts/exportar_contexto_factual.py`, sem reexecutar o agente, e o script só grava se os cenários reconstruídos forem idênticos aos do CSV. Execuções futuras de `avaliar_factual.py` gravam esse arquivo junto com o CSV.
 
 ### Dimensão 4: rastreabilidade de citações (4.4)
 

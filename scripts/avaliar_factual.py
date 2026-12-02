@@ -35,9 +35,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.data import db
 from src.eval.categorias import classificar_keyword
-from src.ai.local_llm_handler import gerar_resposta_discurso
+from src.ai.local_llm_handler import _montar_prompt_qa, gerar_resposta_discurso
 
 SAIDA_PADRAO = Path("resultados/factual/avaliacao_factual.csv")
+# Contexto injetado no agente em cada cenário, gravado ao lado do CSV.
+NOME_CONTEXTO = "contexto_cenarios.jsonl"
 
 # Padrões que indicam recusa/não-resposta do agente.
 _RECUSA = ["nao consegui", "desculpe", "nao ha dados", "dificuldade", "reformule"]
@@ -219,6 +221,26 @@ def _veredito(resposta: str, cen: dict) -> tuple[str, bool]:
     return veredito, achou
 
 
+def registro_contexto(id_cenario: int, cen: dict, prompt: str, ids_fontes: list[str],
+                      codigos_fontes: list[str] | None) -> dict:
+    """Linha do JSONL de contexto: o prompt exato enviado ao agente e as fontes recuperadas."""
+    return {
+        "id": id_cenario,
+        "tipo": cen["tipo"],
+        "pergunta": cen["pergunta"],
+        "fontes_refs": ids_fontes,
+        "fontes_codigos": codigos_fontes,
+        "contexto": prompt,
+    }
+
+
+def gravar_contextos(caminho: Path, registros: list[dict]) -> None:
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    with caminho.open("w", encoding="utf-8", newline="\n") as fh:
+        for reg in registros:
+            fh.write(json.dumps(reg, ensure_ascii=False) + "\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Avaliação de qualidade factual (dimensão 4.3).")
     ap.add_argument("--db", default=str(db.CAMINHO_DB_PADRAO))
@@ -236,14 +258,20 @@ def main() -> None:
 
     cenarios = _construir_cenarios(df)
     resultados = []
+    contextos = []
     from collections import Counter
     contagem = Counter()
     for i, cen in enumerate(cenarios, start=1):
         try:
             # temperature=0 → avaliação reprodutível (o app roda em 0.2; diferença anotada).
-            resp = gerar_resposta_discurso(df, cen["pergunta"], temperature=0.0)["resposta"]
+            saida_agente = gerar_resposta_discurso(df, cen["pergunta"], temperature=0.0)
+            resp = saida_agente["resposta"]
+            prompt, ids_fontes, codigos_fontes = (
+                saida_agente["prompt"], saida_agente["ids_fontes"], saida_agente["codigos_fontes"])
         except Exception as e:
             resp = f"[ERRO: {e}]"
+            prompt, _, ids_fontes, codigos_fontes = _montar_prompt_qa(df, cen["pergunta"])
+        contextos.append(registro_contexto(i, cen, prompt, ids_fontes, codigos_fontes))
         veredito, achou = _veredito(resp, cen)
         contagem[veredito] += 1
         resultados.append({
@@ -261,6 +289,7 @@ def main() -> None:
         w = csv.DictWriter(fh, fieldnames=list(resultados[0].keys()))
         w.writeheader()
         w.writerows(resultados)
+    gravar_contextos(saida.parent / NOME_CONTEXTO, contextos)
 
     n = len(resultados)
     corretas = contagem["correta"]
@@ -286,6 +315,7 @@ def main() -> None:
     print(f"  % CORRETAS: {pct_correta*100:.1f}%  (meta ≥70% → {'ATINGIU' if pct_correta>=0.70 else 'ABAIXO'})")
     print(f"  % corretas (parcial=0,5): {pct_com_parcial*100:.1f}%")
     print(f"\n✅ CSV p/ revisão: {saida}\n   Resumo: {saida.with_suffix('.resumo.json')}")
+    print(f"   Contexto por cenário: {saida.parent / NOME_CONTEXTO}")
     print("  ⚠️  Revise 'veredito_revisado' nos casos de fronteira antes do número final.")
 
 
