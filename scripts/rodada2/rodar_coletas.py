@@ -121,9 +121,15 @@ def main() -> int:
 
     R2.mkdir(parents=True, exist_ok=True)
     log = R2 / "cargas_lmstudio.jsonl"
+    pendentes = []
     for nome in args.modelos:
         print(f"\n=== {nome} ===")
-        m = _escolher(MODELOS[nome])
+        try:
+            m = _escolher(MODELOS[nome])
+        except SystemExit as e:
+            print(f"  [pulado] {e}")
+            pendentes.append(nome)
+            continue
         faltam = [r for r in args.recuperadores
                   if not any(re.search(MODELOS[nome], p.name, re.I) for p in (R2 / r).glob("coleta_*_exec1.csv"))]
         if not faltam:
@@ -147,6 +153,10 @@ def main() -> int:
                 print(f"\nA coleta {nome}/{rec} abortou (código {r.returncode}). Veja a mensagem acima.")
                 return r.returncode
         _req("POST", "/api/v1/models/unload", {"instance_id": inst})
+    if pendentes:
+        print(f"\nColetas feitas, exceto: {', '.join(pendentes)} (sem variante {QUANT} disponível).")
+        print("Depois de baixar, rode de novo: as coletas prontas são puladas.")
+        return 2
     print("\nTodas as coletas pedidas terminaram.")
     return 0
 
