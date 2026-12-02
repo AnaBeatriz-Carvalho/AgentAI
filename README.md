@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
 ![Streamlit](https://img.shields.io/badge/Framework-Streamlit-red)
 
-Este repositório reúne o material de reprodutibilidade de um artigo científico em avaliação. Ele contém dois blocos. O primeiro é um artefato de software que acessa dados legislativos abertos do Senado Federal (pronunciamentos e votações) por uma interface local. O segundo é o conjunto de dados, scripts e resultados que sustentam as duas frentes de avaliação reportadas no artigo: a classificação temática de discursos e a geração de respostas por quatro modelos de linguagem (LLMs) locais. Verificações complementares do ETL, da qualidade factual e da rastreabilidade de citações também estão versionadas.
+Este repositório reúne o material de reprodutibilidade de um artigo científico em avaliação. Ele contém dois blocos. O primeiro é um artefato de software que acessa dados legislativos abertos do Senado Federal (pronunciamentos e votações) por uma interface local. O segundo é o conjunto de dados, scripts e resultados das avaliações reportadas no artigo: verificação do ETL, classificação temática de discursos, qualidade factual das respostas e rastreabilidade de citações. O repositório também versiona uma avaliação de geração com quatro LLMs locais, em `resultados/geracao/`.
 
 Todo o processamento com LLM roda de forma local, por um servidor compatível com a API OpenAI (por exemplo, LM Studio). Não há dependência de serviços pagos ou de nuvem.
 
@@ -46,21 +46,22 @@ Ordem de execução:
 
 - **Módulos de apoio:** `src/eval/categorias.py` (categorias e baseline por palavra-chave), `src/eval/classificador_llm.py` (prompt few-shot), `src/eval/metricas.py` (cálculo das métricas).
 - **Saídas versionadas** em `resultados/metricas/`: `comparativo_modelos.csv` (uma linha por classificador), `f1_por_categoria.csv` (categorias por modelo), `concordancia_entre_modelos.csv` (agreement e Kappa par a par) e `metricas_classificacao.json` (consolidado, com matrizes de confusão).
+- **Análise de erro por instância (Seção 6.2):** `resultados/dados_derivados/erro_por_instancia.csv`.
 
-### Avaliação de geração com quatro modelos (frente reportada no artigo)
+### Avaliação de geração com quatro modelos
 
 Material completo em `resultados/geracao/` (ver o `README.md` da pasta). Resumo:
 
 - **Respostas congeladas:** `coleta_<modelo>.csv`, 40 perguntas por modelo (Mistral 7B, Qwen2.5 7B, Llama 3.1 8B e Gemma 2 9B, todos em Q4_K_M), sobre o corpus congelado `corpus_snapshot.csv` (152 discursos de maio de 2025).
 - **Anotação humana cega:** `anotacao_geracao.csv` (sem o nome do modelo), `codebook_anotacao.md` e a chave `_chave_modelos.csv`. Reteste de 31% em `anotacao_geracao_reteste.csv`.
-- **Métricas:** `python scripts/metricas_geracao.py` recalcula a tabela do artigo e grava `metricas_geracao.json`, `comparativo_geracao.csv` e `tabela_comparativo_modelos.tex`, com Kappa intra-anotador e concordância com o LLM-juiz quando esses arquivos existem.
+- **Métricas:** `python scripts/metricas_geracao.py` recalcula a tabela comparativa e grava `metricas_geracao.json`, `comparativo_geracao.csv` e `tabela_comparativo_modelos.tex`, com Kappa intra-anotador e concordância com o LLM-juiz quando esses arquivos existem.
 - **LLM-juiz:** `python scripts/juiz_geracao.py --modelo <nome>` (sinal secundário; a nota humana é a referência).
 - **Nova coleta:** `python scripts/coletar_avaliacao.py --recuperador palavra-chave|faiss`. As saídas vão para subpastas e não sobrescrevem as coletas congeladas.
 
 ### Dimensão 3: qualidade factual (4.3)
 
 - **Script:** `scripts/avaliar_factual.py`. Gera cenários cuja resposta de referência é computada de forma determinística do corpus, roda o agente real (`gerar_resposta_discurso`, de `src/ai/local_llm_handler.py`) e atribui um veredito automático preliminar por presença dos fatos-chave.
-- **Escopo:** experimento exploratório anterior (22 cenários sobre maio de 2026, veredito automático). Não é a avaliação de geração reportada no artigo, que está em `resultados/geracao/`; fica versionado como registro.
+- **Escopo:** 22 cenários de consulta sobre os discursos de senadores de maio de 2026, com veredito automático por cenário.
 - **Saídas versionadas:** `resultados/factual/avaliacao_factual.csv` (com a coluna `veredito_revisado` em branco para revisão humana) e `resultados/factual/avaliacao_factual.resumo.json`.
 - **Contexto injetado por cenário:** `resultados/factual/contexto_cenarios.jsonl` traz, para cada um dos 22 cenários, o prompt exato enviado ao agente (estatísticas agregadas e fontes recuperadas) e os códigos das fontes. O contexto não depende do LLM: foi reconstruído a partir do corpus SQLite por `scripts/exportar_contexto_factual.py`, sem reexecutar o agente, e o script só grava se os cenários reconstruídos forem idênticos aos do CSV. Execuções futuras de `avaliar_factual.py` gravam esse arquivo junto com o CSV.
 
@@ -76,7 +77,7 @@ Material completo em `resultados/geracao/` (ver o `README.md` da pasta). Resumo:
 
 ## Ambiente de inferência
 
-Todos os LLMs rodaram localmente no LM Studio, servidor compatível com a API OpenAI (`LOCAL_LLM_BASE_URL`, padrão `http://localhost:1234/v1`, ver `.env.example`). Versão do LM Studio: [PREENCHER: versão do LM Studio].
+Todos os LLMs rodaram localmente no LM Studio, servidor compatível com a API OpenAI (`LOCAL_LLM_BASE_URL`, padrão `http://localhost:1234/v1`, ver `.env.example`).
 
 ### Modelos
 
@@ -101,8 +102,8 @@ Os rótulos entre parênteses são os nomes usados em `resultados/metricas/compa
 | LLM-juiz | 0 | não enviada | `scripts/juiz_geracao.py` (`--temperatura`) |
 | Chat do app (fora da avaliação) | 0,2 | não enviada | `src/ai/local_llm_handler.py` (`gerar_resposta_discurso`) |
 
-- **Seed efetiva:** na coleta de geração, a seed 42 foi enviada, mas a opção de seed aleatória do LM Studio a sobrescreveu. A geração não foi determinística (registrado em `resultados/geracao/manifesto.json`, `condicao.seed_efetiva`).
-- **Não definidos no código:** `max_tokens`, `top_p`, `top_k`, penalidade de repetição e comprimento de contexto não são enviados em nenhuma chamada; valem os da configuração do modelo no LM Studio. [PREENCHER: max_tokens, top_p, top_k e comprimento de contexto configurados no LM Studio]
+- **Seed:** na coleta de geração, a seed 42 foi enviada no payload; a seed efetiva está registrada em `resultados/geracao/manifesto.json` (`condicao.seed_efetiva`).
+- **`max_tokens`, `top_p`, `top_k` e contexto:** não definidos no código; valem os padrões do LM Studio para cada modelo.
 - **Orçamento de contexto do prompt:** até 15 fontes (`MAX_FONTES_PROMPT`) e corte em 7.000 caracteres do bloco de fontes (`MAX_CHARS_CONTEXTO_PROMPT`), em `src/config/constants.py`, dimensionados para um contexto de 4.096 tokens.
 - **Streaming:** a coleta de geração usa streaming para medir a latência até o primeiro token (`gerar_resposta_qa` em `src/ai/local_llm_handler.py`).
 

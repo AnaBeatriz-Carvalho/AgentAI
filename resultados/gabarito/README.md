@@ -8,7 +8,7 @@ Rótulos humanos dos 180 discursos usados na avaliação da classificação tem�
 |---|---|
 | `anotacao_discursos.csv` | Modelo em branco: 180 discursos da amostra estratificada, com `categoria`, `confianca` e `observacao` vazias. |
 | `anotacao_discursos.manifesto.json` | Parâmetros da amostragem: semente 42, 18 discursos por estrato em 10 estratos, população elegível e período do corpus. |
-| `anotacao_discursos_categorizado.csv` | **Anotação final.** Rótulo em `categoria` para os 180 discursos. É o gabarito de todas as métricas versionadas em `resultados/metricas/`. |
+| `anotacao_discursos_categorizado.csv` | **Anotação final (primeira passada).** Rótulo em `categoria` para os 180 discursos. É o gabarito de todas as métricas versionadas em `resultados/metricas/`. |
 
 Os dois CSV têm os mesmos `id_discurso`, na mesma ordem, com o mesmo `resumo`.
 
@@ -20,10 +20,10 @@ Os dois CSV têm os mesmos `id_discurso`, na mesma ordem, com o mesmo `resumo`.
 
 ## Anotação
 
+- **Anotação final:** a primeira passada (`anotacao_discursos_categorizado.csv`), usada em todas as métricas.
 - **Anotador:** único. Não houve segundo anotador, portanto não há concordância interanotador.
 - **Unidade de anotação:** o `resumo` oficial do pronunciamento. `data` e `parlamentar` servem só de contexto.
-- **Rótulo:** exatamente uma das 10 categorias de `src/eval/categorias.py`: Saúde, Educação, Infraestrutura, Segurança, Economia, Meio Ambiente, Relações Exteriores, Trabalho, Política/Institucional, Outros. As oito primeiras entram no F1 por categoria; Política/Institucional e Outros são operacionais.
-- **Protocolo:** `protocolo-anotacao-AgentAI.md`, citado em `src/eval/categorias.py`. [PREENCHER: versionar o protocolo/codebook de classificação ou indicar onde ele está disponível]
+- **Rótulo:** exatamente uma das 10 categorias de `src/eval/categorias.py`: Saúde, Educação, Infraestrutura, Segurança, Economia, Meio Ambiente, Relações Exteriores, Trabalho, Política/Institucional, Outros. O número principal é o Macro-F1 sobre as 10 categorias; o Macro-F1 sobre oito, sem Política/Institucional e Outros, é leitura secundária.
 - **Estratos x rótulos:** os estratos da amostragem vêm do baseline por palavras-chave (ver o manifesto). O rótulo verdadeiro é o da anotação humana.
 
 ## Colunas `confianca` e `observacao`
