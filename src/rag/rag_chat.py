@@ -20,19 +20,29 @@ MSG_SEM_RESULTADO = (
 
 
 def _montar_prompt(contexto: str, pergunta: str) -> str:
+    """Prompt do chat RAG com as mesmas regras de resposta do prompt v2 da avaliação.
+
+    Diferença declarada em relação à avaliação: aqui as fontes são trechos do texto dos
+    discursos recuperados no índice FAISS completo, e não há bloco de estatísticas globais.
+    """
     # f-string direta (não .format) para não colidir com eventuais chaves no contexto.
-    return f"""Você é um assistente que responde perguntas sobre discursos de senadores brasileiros.
-Use APENAS as informações do CONTEXTO abaixo. Se a resposta não estiver no contexto, diga que
-não encontrou nos discursos indexados — NÃO invente. Sempre cite a fonte pelo ref entre
-colchetes (ex.: [D1]) ao final de cada afirmação; use só refs que aparecem no contexto.
+    regras = local_llm_handler.REGRAS_RESPOSTA_V2.replace(
+        "nas fontes ou nas estatísticas globais acima", "nas fontes acima").replace(
+        "- Não atribua contagens das estatísticas globais a um tema ou assunto específico.\n", "")
+    return f"""Você é um assistente que responde perguntas sobre pronunciamentos de senadores do Senado Federal, usando somente as informações fornecidas abaixo.
 
-CONTEXTO:
+Fontes recuperadas para esta pergunta (cada trecho tem um id 'ref' único):
+---
 {contexto}
+---
 
-PERGUNTA:
+Pergunta do usuário:
 "{pergunta}"
 
-RESPOSTA (em português, fundamentada e com citações [Dn]):"""
+{regras}
+
+Resposta:
+"""
 
 
 def responder(pergunta: str, k: int | None = None) -> dict:
@@ -48,7 +58,8 @@ def responder(pergunta: str, k: int | None = None) -> dict:
         resp = local_llm_handler.client.chat.completions.create(
             model=local_llm_handler._CFG["model"],
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.2,
+            temperature=local_llm_handler.TEMPERATURA_APP,
+            max_tokens=local_llm_handler.MAX_TOKENS_APP,
         )
         resposta = resp.choices[0].message.content.strip()
     except Exception as e:

@@ -93,3 +93,65 @@ def test_gerar_resposta_qa_sem_seed_nao_envia_seed(monkeypatch):
     monkeypatch.setattr(llm.client.chat.completions, "create", fake_create)
     llm.gerar_resposta_qa(_df(), "qualquer", seed=None, stream=True)
     assert "seed" not in capturado
+
+
+# --- Rodada 2: modelo pedido, max_tokens, prompt v2 e condição sem recuperação ---
+
+def test_prompt_v1_identico_ao_original():
+    """O prompt v1 (rodada 1) não pode mudar: compara com a versão do commit anterior."""
+    import importlib.util
+    import subprocess
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parents[1]
+    fonte = subprocess.run(
+        ["git", "show", "avaliacao-dissertacao:src/ai/local_llm_handler.py"],
+        cwd=raiz, capture_output=True, text=True, encoding="utf-8",
+    ).stdout
+    if not fonte:
+        pytest.skip("tag avaliacao-dissertacao indisponível")
+    tmp = raiz / "tests" / "_handler_rodada1_tmp.py"
+    tmp.write_text(fonte, encoding="utf-8")
+    try:
+        spec = importlib.util.spec_from_file_location("_handler_rodada1_tmp", tmp)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for pergunta in ["fale sobre hospitais", "quem falou de impostos?", "xyz sem casamento"]:
+            antigo = mod._montar_prompt_qa(_df(), pergunta)[0]
+            novo = llm._montar_prompt_qa(_df(), pergunta, versao_prompt="v1")[0]
+            assert antigo == novo
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def test_gerar_resposta_qa_pede_o_modelo_informado_e_max_tokens(monkeypatch):
+    def fake_create(**kwargs):
+        assert kwargs["model"] == "qwen-teste"
+        assert kwargs["max_tokens"] == 512
+        return _chunks(["ok"], modelo="qwen-teste")
+
+    monkeypatch.setattr(llm.client.chat.completions, "create", fake_create)
+    res = llm.gerar_resposta_qa(_df(), "hospitais", modelo="qwen-teste", max_tokens=512, stream=True)
+    assert res.modelo == "qwen-teste"
+    assert res.prompt
+
+
+def test_prompt_v2_regras_e_fontes():
+    prompt, _, ids, _ = llm._montar_prompt_qa(_df(), "fale sobre hospitais", versao_prompt="v2")
+    assert ids == ["D1"]
+    assert "Não transfira para um discurso o conteúdo de outro" in prompt
+    assert "sempre traga ângulo útil" not in prompt
+    assert "| D1" in prompt
+
+
+def test_prompt_v2_sem_recuperacao():
+    prompt, fontes, ids, _ = llm._montar_prompt_qa(
+        _df(), "fale sobre hospitais", fontes_usadas=_df().head(0), versao_prompt="v2")
+    assert ids == []
+    assert len(fontes) == 0
+    assert "nenhuma fonte foi fornecida" in prompt
+
+
+def test_versao_prompt_invalida():
+    with pytest.raises(ValueError):
+        llm._montar_prompt_qa(_df(), "x", versao_prompt="v9")

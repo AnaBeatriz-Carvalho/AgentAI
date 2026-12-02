@@ -112,3 +112,19 @@ def carregar_coletas(diretorio: str | Path = "resultados/geracao") -> list[dict]
 if __name__ == "__main__":
     ls = carregar_coletas()
     print(f"{len(ls)} respostas de {len(set(l['modelo'] for l in ls))} modelos")
+
+
+def carregar_coleta_r2(path: str | Path) -> list[dict]:
+    """Lê uma coleta da rodada 2.
+
+    As coletas da rodada 2 são gravadas pelo EvalLogger com ';' e aspas corretas (um campo
+    por coluna), então não precisam da varredura reversa usada nas coletas da rodada 1.
+    """
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        linhas = []
+        for d in csv.DictReader(f, delimiter=";"):
+            d["resposta_gerada"] = (d.get("resposta_gerada") or "").strip()
+            d["ids_recuperados"] = _split_ids(d.get("ids_recuperados", ""))
+            d["ids_citados"] = _split_ids(d.get("ids_citados", ""))
+            linhas.append(d)
+    return linhas

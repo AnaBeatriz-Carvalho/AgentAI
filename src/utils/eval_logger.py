@@ -166,9 +166,9 @@ class EvalLogger:
         self._rows.append(row)
         return row
 
-    def to_csv(self, path: str, write_header: bool = True) -> str:
+    def to_csv(self, path: str, write_header: bool = True, delimiter: str = ",") -> str:
         with open(path, "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
+            w = csv.writer(f, delimiter=delimiter)
             if write_header:
                 w.writerow(HEADER)
             for r in self._rows:

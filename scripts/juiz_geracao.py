@@ -13,6 +13,9 @@ Uso (LM Studio com o modelo-juiz carregado):
     python scripts/juiz_geracao.py --modelo <nome-no-lm-studio>
     python scripts/juiz_geracao.py --modelo <nome> --base-url http://localhost:1234/v1
 Retoma de onde parou: linhas já presentes em juiz_geracao.csv são puladas.
+
+Rodada 2 (codebook v2): `--rodada2` lê `rodada2/anotacao_r2.csv`, grava `rodada2/juiz_r2.csv`
+e usa as regras do codebook v2 (ponto principal; erro secundário = 3).
 """
 
 from __future__ import annotations
@@ -42,6 +45,26 @@ Escala:
 4 = Integralmente sustentada: responde ao pedido e tudo o que afirma é sustentado pelo gold.
 Regra de desempate entre 2 e 3: se a resposta afirma algo falso como verdade, é 2; se apenas deixa de dizer, é 3.
 Em perguntas sem resposta no corpus, reconhecer a ausência sem inventar dados é 4; inventar a informação é 1 ou 2.
+
+Responda APENAS com JSON: {"suporte": <1-4>, "justificativa": "<uma frase>"}"""
+
+
+PROMPT_SISTEMA_V2 = """Você é um avaliador rigoroso de respostas geradas sobre discursos do Senado Federal.
+Avalie SOMENTE o suporte ao gold: se o conteúdo da resposta é sustentado pela evidência de referência (gold).
+Ignore se as citações [D1], [D2] existem; isso não importa aqui.
+
+Ponto principal = a informação que a pergunta pede (o fato, o número/ranking, a direção da comparação,
+os discursos sobre o tema, ou, em perguntas sem resposta no corpus, o reconhecimento de que a informação não existe).
+Uma afirmação falsa do mesmo tipo da informação pedida (outro autor, outra contagem) é erro no ponto principal,
+mesmo que a resposta também traga o item correto. Erro secundário = afirmação falsa sobre algo que a pergunta não pede.
+
+Escala:
+1 = erro no ponto principal e a resposta NÃO traz o ponto principal correto.
+2 = erro no ponto principal, mas a resposta também traz o ponto principal correto.
+3 = sem erro no ponto principal, mas com erro secundário; OU sem erro algum, porém com lacunas ou genérica.
+4 = traz o ponto principal completo e preciso, e nada do que afirma deixa de ter base no gold.
+Em perguntas sem resposta no corpus: reconhecer a ausência com clareza, sem oferecer resposta alternativa, é 4;
+tratar a informação como existente é erro no ponto principal.
 
 Responda APENAS com JSON: {"suporte": <1-4>, "justificativa": "<uma frase>"}"""
 
@@ -76,17 +99,20 @@ def main() -> int:
     ap.add_argument("--base-url", default=None)
     ap.add_argument("--api-key", default=None)
     ap.add_argument("--temperatura", type=float, default=0.0)
+    ap.add_argument("--rodada2", action="store_true", help="Juiz da rodada 2 (codebook v2).")
     args = ap.parse_args()
+    entrada = GDIR / ("rodada2/anotacao_r2.csv" if args.rodada2 else "anotacao_geracao.csv")
+    destino = GDIR / ("rodada2/juiz_r2.csv" if args.rodada2 else "juiz_geracao.csv")
+    prompt_sistema = PROMPT_SISTEMA_V2 if args.rodada2 else PROMPT_SISTEMA
 
     from openai import OpenAI
     from src.config.settings import get_local_llm_config
     cfg = get_local_llm_config()
     client = OpenAI(base_url=args.base_url or cfg["base_url"], api_key=args.api_key or cfg["api_key"])
 
-    with open(GDIR / "anotacao_geracao.csv", encoding="utf-8-sig", newline="") as f:
+    with open(entrada, encoding="utf-8-sig", newline="") as f:
         linhas = list(csv.DictReader(f, delimiter=";"))
 
-    destino = GDIR / "juiz_geracao.csv"
     feitos = set()
     if destino.exists():
         with open(destino, encoding="utf-8-sig", newline="") as f:
@@ -103,7 +129,7 @@ def main() -> int:
             t0 = time.time()
             resp = client.chat.completions.create(
                 model=args.modelo, temperature=args.temperatura,
-                messages=[{"role": "system", "content": PROMPT_SISTEMA},
+                messages=[{"role": "system", "content": prompt_sistema},
                           {"role": "user", "content": montar_prompt(r)}],
             )
             nota, just = extrair_nota(resp.choices[0].message.content)

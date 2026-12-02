@@ -354,13 +354,79 @@ def _registrar_trace(
         get_logger(__name__).debug(f"Falha ao registrar trace de rastreabilidade: {e}")
 
 
+# Configuração de geração do chat, igual à da rodada 2 da avaliação (PRE-REGISTRO.md):
+# o artefato avaliado é o artefato em uso.
+PROMPT_QA_VERSAO_APP = "v2"
+TEMPERATURA_APP = 0.1
+MAX_TOKENS_APP = 512
+
+# Regras de resposta do prompt v2, compartilhadas pelo chat por palavra-chave e pelo chat RAG.
+REGRAS_RESPOSTA_V2 = """Regras de resposta:
+- Português brasileiro, claro e conciso, em até 6 frases. Não repita a pergunta.
+- Afirme apenas o que está nas fontes ou nas estatísticas globais acima. Não use conhecimento externo e não complete lacunas com suposições.
+- Ao falar de um discurso específico, cite a fonte pelo 'ref' entre colchetes ao final da frase (ex.: [D3]). Um id por colchete: [D1] [D3], nunca [D1, D3]. Use só refs da lista de fontes.
+- Atribua a cada ref apenas o que está escrito na linha daquele ref. Não transfira para um discurso o conteúdo de outro, mesmo que sejam do mesmo senador.
+- Não atribua contagens das estatísticas globais a um tema ou assunto específico.
+- Se as fontes não trouxerem a informação pedida, diga isso claramente na primeira frase (ex.: "Os discursos disponíveis não informam isso.") e não ofereça uma resposta alternativa como se respondesse à pergunta."""
+
+
+def _prompt_qa_v2(
+    *,
+    pergunta: str,
+    total_discursos: int,
+    resumo_stats: str,
+    extra_context: Optional[str],
+    contexto_dados: str,
+) -> str:
+    """Prompt revisado (rodada 2).
+
+    Mudanças em relação ao v1, motivadas pela análise da rodada 1:
+    - retira "sempre traga ângulo útil", que empurrava o modelo a responder perguntas sem
+      resposta no corpus (recusa);
+    - separa explicitamente as estatísticas globais das fontes, para que contagens da amostra
+      inteira não sejam atribuídas a um tema ou discurso (caso Q04);
+    - proíbe transferir o conteúdo de um discurso para outro ao citar (caso Q11);
+    - pede recusa explícita quando as fontes não trazem a informação pedida.
+    """
+    if contexto_dados:
+        bloco_fontes = (
+            "Fontes recuperadas para esta pergunta (cada linha é um discurso, com um id 'ref' "
+            "único; os autores são senadores):\n---\n"
+            f"{contexto_dados[:MAX_CHARS_CONTEXTO_PROMPT]}\n---"
+        )
+    else:
+        bloco_fontes = "Fontes recuperadas para esta pergunta: nenhuma fonte foi fornecida."
+
+    return f"""Você é um assistente que responde perguntas sobre pronunciamentos de senadores do Senado Federal, usando somente as informações fornecidas abaixo.
+
+Estatísticas globais da amostra ({total_discursos} discursos). Use-as apenas para perguntas sobre totais ou rankings do período inteiro. Elas NÃO dizem nada sobre um tema, assunto ou discurso específico:
+{resumo_stats}
+
+{extra_context or ''}
+
+{bloco_fontes}
+
+Pergunta do usuário:
+"{pergunta}"
+
+{REGRAS_RESPOSTA_V2}
+
+Resposta:
+"""
+
+
 def _montar_prompt_qa(
     dataframe_classificado: pd.DataFrame,
     pergunta: str,
     extra_context: Optional[str] = None,
     fontes_usadas: Optional[pd.DataFrame] = None,
+    versao_prompt: str = "v1",
 ) -> tuple[str, pd.DataFrame, list[str], Optional[list[str]]]:
     """Constrói o prompt de QA de discursos (retrieval + estatísticas + fontes).
+
+    `versao_prompt`: "v1" é o prompt do chat usado na rodada 1 (byte-idêntico ao original);
+    "v2" é o prompt revisado da rodada 2 (ver `resultados/geracao/rodada2/PRE-REGISTRO.md`).
+    Um `fontes_usadas` vazio (0 linhas) representa a condição sem recuperação.
 
     Fonte única do prompt e da recuperação: tanto o chat (Streamlit) quanto o loop de
     avaliação headless chamam esta função, garantindo prompt byte-idêntico entre eles.
@@ -417,6 +483,23 @@ def _montar_prompt_qa(
     colunas_prompt = ["ref"] + [c for c in ["Data", "Parlamentar", "Partido", "Tema", "Resumo"] if c in fontes_usadas.columns]
     contexto_dados = fontes_usadas[colunas_prompt].to_markdown(index=False)
 
+    if versao_prompt == "v2":
+        prompt_qa = _prompt_qa_v2(
+            pergunta=pergunta,
+            total_discursos=total_discursos,
+            resumo_stats=resumo_stats,
+            extra_context=extra_context,
+            contexto_dados=contexto_dados if len(fontes_usadas) else "",
+        )
+        ids_fontes = fontes_usadas["ref"].astype(str).tolist()
+        codigos_fontes = (
+            fontes_usadas[COL_ID_DISCURSO].astype(str).tolist()
+            if COL_ID_DISCURSO in fontes_usadas.columns else None
+        )
+        return prompt_qa, fontes_usadas, ids_fontes, codigos_fontes
+    if versao_prompt != "v1":
+        raise ValueError(f"versao_prompt desconhecida: {versao_prompt!r} (use 'v1' ou 'v2')")
+
     prompt_qa = f"""Você é um assistente parlamentar e cientista de dados. Analise os pronunciamentos de senadores do Senado Federal e responda à pergunta abaixo.
 Gere insights RELATIVOS à amostra: frequências de parlamentares, predominância de temas, variações no período.
 Se a pergunta exigir dado ausente (ex.: presença física), explique brevemente a limitação e ofereça alternativa
@@ -461,7 +544,9 @@ def gerar_resposta_discurso(
     extra_context: Optional[str] = None,
     client=None,
     modelo: Optional[str] = None,
-    temperature: float = 0.2,
+    temperature: float = TEMPERATURA_APP,
+    versao_prompt: str = PROMPT_QA_VERSAO_APP,
+    max_tokens: Optional[int] = MAX_TOKENS_APP,
 ) -> dict:
     """Núcleo headless do chat de discursos (sem Streamlit).
 
@@ -474,14 +559,15 @@ def gerar_resposta_discurso(
     """
     cli = client if client is not None else globals().get("client")
     mod = modelo or _CFG["model"]
-    prompt_qa, fontes_usadas, ids_fontes, codigos_fontes = _montar_prompt_qa(df, pergunta, extra_context)
+    prompt_qa, fontes_usadas, ids_fontes, codigos_fontes = _montar_prompt_qa(
+        df, pergunta, extra_context, versao_prompt=versao_prompt)
     colunas_fonte = ["ref"] + [c for c in _COLUNAS_FONTE if c in fontes_usadas.columns]
 
-    response = cli.chat.completions.create(
-        model=mod,
-        messages=[{"role": "user", "content": prompt_qa}],
-        temperature=temperature,
-    )
+    kwargs = {"model": mod, "messages": [{"role": "user", "content": prompt_qa}],
+              "temperature": temperature}
+    if max_tokens:
+        kwargs["max_tokens"] = int(max_tokens)
+    response = cli.chat.completions.create(**kwargs)
     resposta = response.choices[0].message.content.strip()
     return {
         "resposta": resposta,
@@ -502,6 +588,8 @@ class RespostaQA:
     ids_recuperados: list[str]            # refs citáveis por consulta (D1..Dn)
     fontes_codigos: Optional[list[str]]   # códigos reais do Senado (auditoria)
     fontes_usadas: pd.DataFrame = field(repr=False, default_factory=pd.DataFrame)
+    prompt: str = field(repr=False, default="")
+    prompt_tokens: Optional[int] = None
 
 
 def gerar_resposta_qa(
@@ -514,6 +602,9 @@ def gerar_resposta_qa(
     timer=None,
     stream: bool = True,
     fontes_usadas: Optional[pd.DataFrame] = None,
+    modelo: Optional[str] = None,
+    max_tokens: Optional[int] = None,
+    versao_prompt: str = "v1",
 ) -> RespostaQA:
     """Gera uma resposta de QA SEM Streamlit, para o loop de avaliação comparativa.
 
@@ -524,21 +615,30 @@ def gerar_resposta_qa(
 
     Carimba o modelo a partir do campo `model` da resposta do LM Studio (com fallback na
     config) e captura `completion_tokens` quando o servidor expõe `usage`.
+
+    `modelo`, quando informado, é o modelo PEDIDO ao servidor (antes, o pedido usava sempre
+    o LOCAL_LLM_MODEL do .env, o que fez as coletas FAISS de out/2026 saírem todas do
+    Mistral). `max_tokens` limita a saída; `versao_prompt` escolhe o prompt (v1 ou v2).
     """
     prompt_qa, fontes_usadas, ids_fontes, codigos_fontes = _montar_prompt_qa(
-        dataframe_classificado, pergunta, extra_context, fontes_usadas=fontes_usadas
+        dataframe_classificado, pergunta, extra_context, fontes_usadas=fontes_usadas,
+        versao_prompt=versao_prompt,
     )
 
+    modelo_pedido = modelo or _CFG["model"]
     kwargs = {
-        "model": _CFG["model"],
+        "model": modelo_pedido,
         "messages": [{"role": "user", "content": prompt_qa}],
         "temperature": temperature,
     }
     if seed is not None and seed != "":
         kwargs["seed"] = seed
+    if max_tokens:
+        kwargs["max_tokens"] = int(max_tokens)
 
-    modelo_resp = _CFG["model"]
+    modelo_resp = modelo_pedido
     tokens_gerados: Optional[int] = None
+    prompt_tokens: Optional[int] = None
 
     if stream:
         kwargs["stream"] = True
@@ -559,15 +659,17 @@ def gerar_resposta_qa(
             usage = getattr(chunk, "usage", None)
             if usage is not None:
                 tokens_gerados = getattr(usage, "completion_tokens", None)
+                prompt_tokens = getattr(usage, "prompt_tokens", None)
         resposta = "".join(partes).strip()
     else:
         response = client.chat.completions.create(**kwargs)
         if timer is not None:
             timer.mark_first_token()
         resposta = response.choices[0].message.content.strip()
-        modelo_resp = getattr(response, "model", None) or _CFG["model"]
+        modelo_resp = getattr(response, "model", None) or modelo_pedido
         usage = getattr(response, "usage", None)
         tokens_gerados = getattr(usage, "completion_tokens", None) if usage is not None else None
+        prompt_tokens = getattr(usage, "prompt_tokens", None) if usage is not None else None
 
     return RespostaQA(
         resposta=resposta,
@@ -576,6 +678,8 @@ def gerar_resposta_qa(
         ids_recuperados=ids_fontes,
         fontes_codigos=codigos_fontes,
         fontes_usadas=fontes_usadas,
+        prompt=prompt_qa,
+        prompt_tokens=prompt_tokens,
     )
 
 
