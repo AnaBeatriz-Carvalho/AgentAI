@@ -134,11 +134,36 @@ def _get_json(url: str) -> dict | None:
         return None
 
 
+def _info_modelo_v1(raiz: str, modelo: str) -> dict | None:
+    """Procura o modelo na API REST v1 do LM Studio (>= 0.4): GET /api/v1/models.
+
+    Casa por id de instância carregada ou por key. Devolve um resumo com estado,
+    quantização e configuração de carga.
+    """
+    dados = _get_json(f"{raiz}/api/v1/models")
+    if not dados:
+        return None
+    for m in dados.get("models", []):
+        inst = [i for i in (m.get("loaded_instances") or []) if i.get("id") == modelo]
+        if inst or m.get("key") == modelo:
+            q = m.get("quantization") or {}
+            return {
+                "api": "v1",
+                "key": m.get("key"),
+                "publisher": m.get("publisher"),
+                "state": "loaded" if inst or m.get("loaded_instances") else "not-loaded",
+                "quantization": q.get("name") if isinstance(q, dict) else q,
+                "load_config": (inst[0].get("config") if inst else None),
+                "max_context_length": m.get("max_context_length"),
+            }
+    return {}
+
+
 def _verificar_servidor(modelo: str, quant: str, forcar: bool) -> dict:
     """Confere se o modelo pedido existe e está carregado, e se a quantização confere.
 
-    Usa a API OpenAI (/v1/models) e, quando disponível, a API REST do LM Studio
-    (/api/v0/models/<id>), que informa estado, quantização e contexto máximo.
+    Usa a API OpenAI (/v1/models) e a API REST do LM Studio: v1 (/api/v1/models, LM Studio
+    0.4+) ou, se ausente, v0 (/api/v0/models/<id>). Ambas informam estado e quantização.
     """
     base = get_local_llm_config()["base_url"].rstrip("/")
     raiz = re.sub(r"/v1$", "", base)
@@ -152,8 +177,13 @@ def _verificar_servidor(modelo: str, quant: str, forcar: bool) -> dict:
     if modelo not in ids:
         raise SystemExit(f"Modelo '{modelo}' não está na lista do servidor: {ids}")
 
-    rest = _get_json(f"{raiz}/api/v0/models/{modelo}")
+    rest = _info_modelo_v1(raiz, modelo)
     if rest is None:
+        v0 = _get_json(f"{raiz}/api/v0/models/{modelo}")
+        if v0 is not None:
+            rest = {"api": "v0", "state": v0.get("state"), "quantization": v0.get("quantization"),
+                    "max_context_length": v0.get("max_context_length"), "bruto": v0}
+    if not rest:
         info["api_rest_lmstudio"] = "indisponível"
         print("  [aviso] API REST do LM Studio indisponível: estado e quantização não conferidos.")
         if not forcar:
