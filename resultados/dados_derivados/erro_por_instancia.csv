@@ -1,0 +1,181 @@
+id_discurso,gold,Mistral,Gemma,Llama,Mistral_ok,Gemma_ok,Llama_ok
+503736,Educação,Educação,Política/Institucional,Educação,1,0,1
+503792,Política/Institucional,Política/Institucional,Política/Institucional,Outros,1,1,0
+503870,Saúde,Saúde,Política/Institucional,Outros,1,0,0
+503935,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+504049,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+504271,Economia,Política/Institucional,Outros,Saúde,0,0,0
+504292,Segurança,Segurança,Política/Institucional,Outros,1,0,0
+504418,Educação,Educação,Educação,Outros,1,1,0
+504648,Segurança,Segurança,Política/Institucional,Saúde,1,0,0
+504816,Saúde,Saúde,Saúde,Política/Institucional,1,1,0
+504824,Saúde,Saúde,Saúde,Saúde,1,1,1
+504828,Política/Institucional,Política/Institucional,Política/Institucional,Outros,1,1,0
+504915,Segurança,Política/Institucional,Segurança,Política/Institucional,0,1,0
+505024,Economia,Economia,Política/Institucional,Política/Institucional,1,0,0
+505051,Meio Ambiente,Meio Ambiente,Outros,Política/Institucional,1,0,0
+505114,Política/Institucional,Segurança,Política/Institucional,Outros,0,1,0
+505673,Infraestrutura,Segurança,Outros,Política/Institucional,0,0,0
+505916,Segurança,Política/Institucional,Política/Institucional,Outros,0,0,0
+506043,Economia,Trabalho,Economia,Economia,0,1,1
+506058,Meio Ambiente,Meio Ambiente,Meio Ambiente,Meio Ambiente,1,1,1
+506133,Economia,Economia,Economia,Economia,1,1,1
+506351,Economia,Infraestrutura,Infraestrutura,Saúde,0,0,0
+506558,Infraestrutura,Infraestrutura,Infraestrutura,Infraestrutura,1,1,1
+506564,Trabalho,Política/Institucional,Política/Institucional,Outros,0,0,0
+506713,Economia,Infraestrutura,Infraestrutura,Política/Institucional,0,0,0
+506863,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+506971,Economia,Economia,Economia,Outros,1,1,0
+506973,Economia,Meio Ambiente,Economia,Economia,0,1,1
+507055,Meio Ambiente,Meio Ambiente,Meio Ambiente,Saúde,1,1,0
+507156,Economia,Economia,Economia,Outros,1,1,0
+507240,Infraestrutura,Política/Institucional,Economia,Economia,0,0,0
+507254,Saúde,Saúde,Saúde,Saúde,1,1,1
+507260,Saúde,Saúde,Saúde,Outros,1,1,0
+507265,Saúde,Saúde,Saúde,Outros,1,1,0
+507401,Outros,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+507404,Outros,Relações Exteriores,Outros,Outros,0,1,1
+507525,Meio Ambiente,Meio Ambiente,Meio Ambiente,Meio Ambiente,1,1,1
+507531,Saúde,Saúde,Saúde,Outros,1,1,0
+507543,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+507594,Economia,Economia,Economia,Política/Institucional,1,1,0
+507753,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+507789,Relações Exteriores,Relações Exteriores,Relações Exteriores,Política/Institucional,1,1,0
+507880,Economia,Economia,Outros,Política/Institucional,1,0,0
+507929,Infraestrutura,Política/Institucional,Outros,Política/Institucional,0,0,0
+508256,Saúde,Saúde,Saúde,Saúde,1,1,1
+508346,Meio Ambiente,Meio Ambiente,Outros,Saúde,1,0,0
+508423,Economia,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+508933,Saúde,Saúde,Economia,Saúde,1,0,1
+508939,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+509005,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+509129,Meio Ambiente,Meio Ambiente,Política/Institucional,Outros,1,0,0
+509152,Outros,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+509271,Economia,Economia,Economia,Outros,1,1,0
+509324,Meio Ambiente,Meio Ambiente,Meio Ambiente,Meio Ambiente,1,1,1
+509473,Educação,Educação,Educação,Trabalho,1,1,0
+509479,Educação,Educação,Educação,Educação,1,1,1
+509619,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+509665,Economia,Segurança,Outros,Outros,0,0,0
+509706,Meio Ambiente,Meio Ambiente,Meio Ambiente,Outros,1,1,0
+509744,Economia,Economia,Economia,Outros,1,1,0
+509840,Relações Exteriores,Relações Exteriores,Relações Exteriores,Política/Institucional,1,1,0
+509842,Outros,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+510207,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+510392,Meio Ambiente,Meio Ambiente,Meio Ambiente,Relações Exteriores,1,1,0
+510418,Educação,Educação,Política/Institucional,Política/Institucional,1,0,0
+510545,Educação,Saúde,Outros,Política/Institucional,0,0,0
+510657,Economia,Economia,Política/Institucional,Política/Institucional,1,0,0
+510693,Economia,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+510787,Relações Exteriores,Relações Exteriores,Relações Exteriores,Outros,1,1,0
+510904,Política/Institucional,Trabalho,Política/Institucional,Política/Institucional,0,1,1
+510989,Trabalho,Trabalho,Política/Institucional,Infraestrutura,1,0,0
+511259,Economia,Economia,Economia,Política/Institucional,1,1,0
+511294,Economia,Economia,Política/Institucional,Outros,1,0,0
+511309,Economia,Economia,Política/Institucional,Outros,1,0,0
+511496,Economia,Economia,Política/Institucional,Outros,1,0,0
+511503,Economia,Economia,Política/Institucional,Outros,1,0,0
+511522,Economia,Economia,Economia,Saúde,1,1,0
+511551,Economia,Economia,Economia,Saúde,1,1,0
+511710,Trabalho,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+512000,Política/Institucional,Política/Institucional,Política/Institucional,Relações Exteriores,1,1,0
+512022,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+512217,Economia,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+512222,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+512250,Trabalho,Educação,Outros,Educação,0,0,0
+512343,Política/Institucional,Segurança,Política/Institucional,Outros,0,1,0
+512371,Economia,Economia,Outros,Política/Institucional,1,0,0
+512705,Infraestrutura,Infraestrutura,Infraestrutura,Infraestrutura,1,1,1
+512879,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+512943,Trabalho,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+512953,Infraestrutura,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+512954,Infraestrutura,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+512995,Saúde,Saúde,Saúde,Saúde,1,1,1
+513101,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+513157,Meio Ambiente,Meio Ambiente,Meio Ambiente,Saúde,1,1,0
+513194,Trabalho,Trabalho,Trabalho,Trabalho,1,1,1
+513579,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+513668,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+513925,Meio Ambiente,Meio Ambiente,Meio Ambiente,Outros,1,1,0
+513967,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+513987,Economia,Outros,Economia,Outros,0,1,0
+514225,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+514391,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+514470,Economia,Economia,Economia,Educação,1,1,0
+514767,Infraestrutura,Infraestrutura,Infraestrutura,Educação,1,1,0
+514808,Política/Institucional,Infraestrutura,Outros,Outros,0,0,0
+515071,Economia,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+515186,Política/Institucional,Saúde,Outros,Política/Institucional,0,0,1
+515359,Economia,Relações Exteriores,Política/Institucional,Política/Institucional,0,0,0
+515361,Economia,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+515403,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+515494,Economia,Política/Institucional,Política/Institucional,Outros,0,0,0
+515598,Meio Ambiente,Meio Ambiente,Meio Ambiente,Relações Exteriores,1,1,0
+515697,Outros,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+515709,Política/Institucional,Segurança,Política/Institucional,Outros,0,1,0
+515969,Educação,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+516348,Economia,Política/Institucional,Outros,Política/Institucional,0,0,0
+516447,Economia,Política/Institucional,Política/Institucional,Outros,0,0,0
+516828,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+516885,Trabalho,Política/Institucional,Trabalho,Outros,0,1,0
+516913,Economia,Economia,Economia,Política/Institucional,1,1,0
+517020,Economia,Economia,Economia,Outros,1,1,0
+517040,Economia,Política/Institucional,Trabalho,Outros,0,0,0
+517045,Política/Institucional,Política/Institucional,Política/Institucional,Outros,1,1,0
+517235,Economia,Política/Institucional,Política/Institucional,Outros,0,0,0
+517275,Economia,Política/Institucional,Economia,Outros,0,1,0
+517332,Educação,Educação,Educação,Educação,1,1,1
+517341,Educação,Educação,Política/Institucional,Saúde,1,0,0
+517422,Educação,Educação,Educação,Outros,1,1,0
+517441,Meio Ambiente,Meio Ambiente,Política/Institucional,Política/Institucional,1,0,0
+517455,Relações Exteriores,Relações Exteriores,Política/Institucional,Política/Institucional,1,0,0
+517513,Educação,Educação,Educação,Educação,1,1,1
+517680,Política/Institucional,Política/Institucional,Política/Institucional,Outros,1,1,0
+517951,Política/Institucional,Política/Institucional,Política/Institucional,Outros,1,1,0
+517953,Política/Institucional,Política/Institucional,Outros,Política/Institucional,1,0,1
+517959,Política/Institucional,Política/Institucional,Outros,Política/Institucional,1,0,1
+518032,Outros,Política/Institucional,Outros,Política/Institucional,0,1,0
+518096,Meio Ambiente,Meio Ambiente,Meio Ambiente,Relações Exteriores,1,1,0
+518325,Outros,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+518566,Saúde,Saúde,Saúde,Política/Institucional,1,1,0
+518729,Outros,Política/Institucional,Política/Institucional,Outros,0,0,1
+518740,Segurança,Política/Institucional,Política/Institucional,Política/Institucional,0,0,0
+518959,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+518967,Trabalho,Trabalho,Trabalho,Outros,1,1,0
+519229,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+519275,Trabalho,Trabalho,Trabalho,Infraestrutura,1,1,0
+519391,Política/Institucional,Política/Institucional,Política/Institucional,Outros,1,1,0
+519422,Trabalho,Trabalho,Política/Institucional,Política/Institucional,1,0,0
+519448,Educação,Educação,Educação,Outros,1,1,0
+519515,Segurança,Segurança,Segurança,Outros,1,1,0
+520086,Educação,Política/Institucional,Trabalho,Política/Institucional,0,0,0
+520207,Trabalho,Trabalho,Trabalho,Economia,1,1,0
+520214,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+520383,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+520443,Economia,Segurança,Política/Institucional,Política/Institucional,0,0,0
+520582,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+520632,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+520660,Relações Exteriores,Relações Exteriores,Relações Exteriores,Relações Exteriores,1,1,1
+520676,Economia,Outros,Política/Institucional,Outros,0,0,0
+520750,Segurança,Política/Institucional,Política/Institucional,Segurança,0,0,1
+520983,Política/Institucional,Meio Ambiente,Política/Institucional,Política/Institucional,0,1,1
+521048,Economia,Relações Exteriores,Outros,Relações Exteriores,0,0,0
+521145,Segurança,Segurança,Segurança,Outros,1,1,0
+521469,Saúde,Saúde,Saúde,Saúde,1,1,1
+521697,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+521825,Educação,Educação,Educação,Educação,1,1,1
+521911,Segurança,Segurança,Política/Institucional,Política/Institucional,1,0,0
+521947,Segurança,Segurança,Política/Institucional,Política/Institucional,1,0,0
+522467,Saúde,Saúde,Outros,Outros,1,0,0
+522474,Economia,Economia,Economia,Infraestrutura,1,1,0
+522535,Trabalho,Trabalho,Trabalho,Trabalho,1,1,1
+522536,Saúde,Saúde,Saúde,Política/Institucional,1,1,0
+522555,Trabalho,Trabalho,Trabalho,Trabalho,1,1,1
+522568,Trabalho,Trabalho,Trabalho,Infraestrutura,1,1,0
+522572,Saúde,Saúde,Saúde,Saúde,1,1,1
+522647,Educação,Educação,Educação,Educação,1,1,1
+522873,Educação,Educação,Educação,Educação,1,1,1
+522906,Saúde,Outros,Outros,Outros,0,0,0
+523078,Segurança,Segurança,Segurança,Segurança,1,1,1
+523136,Política/Institucional,Política/Institucional,Política/Institucional,Política/Institucional,1,1,1
+523341,Relações Exteriores,Relações Exteriores,Outros,Relações Exteriores,1,0,1
