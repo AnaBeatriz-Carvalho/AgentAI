@@ -1,5 +1,10 @@
 # Avaliação de Geração (comparação de 4 modelos)
 
+> **Rodada 1 (estudo exploratório).** A avaliação principal é a rodada 2, pré-registrada em
+> [`rodada2/PRE-REGISTRO.md`](rodada2/PRE-REGISTRO.md), com codebook v2, prompt v2, condições
+> palavra-chave, FAISS e sem recuperação, e comandos em [`rodada2/COMANDOS.md`](rodada2/COMANDOS.md).
+> Os arquivos desta pasta (rodada 1) não são alterados.
+
 Bundle versionado da avaliação de geração reportada no capítulo de Resultados do artigo
 (cláusulas **(b)** qualidade factual e **(c)** rastreabilidade da hipótese). Complementa
 as demais dimensões em `resultados/etl/`, `resultados/metricas/` (classificação),
